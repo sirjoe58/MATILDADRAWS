@@ -1,7 +1,7 @@
 // Matilda Draws — interfaccia
 (function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.0.1';
   const $ = id => document.getElementById(id);
   $('ver').textContent = 'v' + VERSION;
 
@@ -117,6 +117,8 @@
     L.adj = { yaw: L.base.yaw, pitch: L.base.pitch, scale: 1 };
     if (o.adj) Object.assign(L.adj, o.adj);
     L.step = o.step || 1;
+    L.view = Object.assign({ x: 0, y: 0, z: 1 }, o.view || {});
+    $('viewZoom').value = Math.round(L.view.z * 100);
     $('adjYaw').value = L.adj.yaw; $('adjPitch').value = L.adj.pitch; $('adjScale').value = Math.round(L.adj.scale * 100);
     $('showPhoto').disabled = $('photoOp').disabled = !L.img;
     $('loomisEmpty').hidden = true; $('loomisPanel').hidden = false;
@@ -132,6 +134,9 @@
   function paintLesson(ctx, w, h, step, opts) {
     opts = opts || {};
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    const v = L.view || { x: 0, y: 0, z: 1 };
+    ctx.save();
+    ctx.translate(w / 2 + v.x * w, h / 2 + v.y * h); ctx.scale(v.z, v.z); ctx.translate(-w / 2, -h / 2);
     let pose, pts = L.pts;
     if (L.img) {
       const k = w / L.img.width;
@@ -141,6 +146,7 @@
       if (k !== 1) pts = pts.map(p => ({ x: p.x * k, y: p.y * k }));
     } else pose = currentPose(w, h);
     Loomis.drawSteps(ctx, pose, step, pts);
+    ctx.restore();
   }
   function renderLoomis() {
     if (!L.base) return;
@@ -168,6 +174,31 @@
   $('adjPitch').oninput = e => { L.adj.pitch = +e.target.value; renderLoomis(); };
   $('adjScale').oninput = e => { L.adj.scale = e.target.value / 100; renderLoomis(); };
   $('adjReset').onclick = () => { L.adj = { yaw: L.base.yaw, pitch: L.base.pitch, scale: 1 }; $('adjYaw').value = L.adj.yaw; $('adjPitch').value = L.adj.pitch; $('adjScale').value = 100; renderLoomis(); };
+
+  // sposta, ingrandisci e rimpicciolisci la foto (le linee la seguono)
+  const lptr = new Map(); let lg0 = null;
+  function lsnap() {
+    const a = [...lptr.values()]; if (!a.length) return null;
+    const cx = a.reduce((t, p) => t + p.x, 0) / a.length, cy = a.reduce((t, p) => t + p.y, 0) / a.length;
+    const d = a.length > 1 ? Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y) : 1;
+    return { n: a.length, cx, cy, d, x: L.view.x, y: L.view.y, z: L.view.z };
+  }
+  const cssW = () => lc.getBoundingClientRect().width || 1, cssH = () => lc.getBoundingClientRect().height || 1;
+  function setZoom(z) { L.view.z = Math.min(6, Math.max(0.3, z)); $('viewZoom').value = Math.round(L.view.z * 100); }
+  lc.addEventListener('pointerdown', e => { if (!L.base) return; lc.setPointerCapture(e.pointerId); lptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); lg0 = lsnap(); });
+  lc.addEventListener('pointermove', e => {
+    if (!lptr.has(e.pointerId)) return;
+    lptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const s = lsnap(); if (!s || !lg0 || s.n !== lg0.n) { lg0 = s; return; }
+    if (s.n === 2) setZoom(lg0.z * s.d / lg0.d);
+    L.view.x = lg0.x + (s.cx - lg0.cx) / cssW(); L.view.y = lg0.y + (s.cy - lg0.cy) / cssH();
+    renderLoomis();
+  });
+  const lup = e => { lptr.delete(e.pointerId); lg0 = lsnap(); };
+  lc.addEventListener('pointerup', lup); lc.addEventListener('pointercancel', lup);
+  lc.addEventListener('wheel', e => { if (!L.base) return; e.preventDefault(); setZoom(L.view.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); renderLoomis(); }, { passive: false });
+  $('viewZoom').oninput = e => { L.view.z = e.target.value / 100; renderLoomis(); };
+  $('viewReset').onclick = () => { L.view = { x: 0, y: 0, z: 1 }; $('viewZoom').value = 100; renderLoomis(); };
 
   $('exportStep').onclick = () => lc.toBlob(b => saveBlob(b, `MatildaDraws-${L.name}-passo${L.step}-${stamp()}.png`), 'image/png');
   function makeSheet() {
@@ -223,7 +254,7 @@
     th.width = Math.round(lc.width * k); th.height = Math.round(lc.height * k);
     const tc = document.createElement('canvas'); tc.width = lc.width; tc.height = lc.height; paintLesson(tc.getContext('2d'), tc.width, tc.height, 8);
     th.getContext('2d').drawImage(tc, 0, 0, th.width, th.height);
-    const rec = { id: Date.now(), name: L.name, date: new Date().toLocaleString('it-IT'), thumb: th.toDataURL('image/jpeg', 0.8), img: L.img ? L.img.toDataURL('image/jpeg', 0.9) : null, pts: L.pts, template: L.template, adj: L.adj, step: L.step };
+    const rec = { id: Date.now(), name: L.name, date: new Date().toLocaleString('it-IT'), thumb: th.toDataURL('image/jpeg', 0.8), img: L.img ? L.img.toDataURL('image/jpeg', 0.9) : null, pts: L.pts, template: L.template, adj: L.adj, step: L.step, view: L.view };
     try { await dbDo('readwrite', st => st.put(rec)); toast('Lezione salvata in "I miei lavori"'); } catch (e) { toast('Non riesco a salvare: ' + e.message); }
   };
   async function renderWorks() {
@@ -235,7 +266,7 @@
       const d = document.createElement('div'); d.className = 'card';
       d.innerHTML = `<img alt=""><div class="cap"><span>${esc(w.name)}<br><small>${esc(w.date)}</small></span><button class="del" title="Elimina">🗑</button></div>`;
       d.querySelector('img').src = w.thumb;
-      d.onclick = async () => { const img = w.img ? downscale(await loadImage(w.img), 1400) : null; setLesson({ img, pts: w.pts, template: w.template, name: w.name, adj: w.adj, step: w.step }); };
+      d.onclick = async () => { const img = w.img ? downscale(await loadImage(w.img), 1400) : null; setLesson({ img, pts: w.pts, template: w.template, name: w.name, adj: w.adj, step: w.step, view: w.view }); };
       d.querySelector('.del').onclick = async e => { e.stopPropagation(); if (confirm('Eliminare "' + w.name + '"?')) { await dbDo('readwrite', st => st.delete(w.id)); renderWorks(); } };
       g.appendChild(d);
     }

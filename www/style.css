@@ -78,3 +78,6 @@ body.full header, body.full footer, body.full #tracePanel{display:none}
   .brand{font-size:17px}
   nav button{padding:7px 10px;font-size:14px}
 }
+
+#loomisCanvas{cursor:grab;touch-action:none}
+#loomisCanvas:active{cursor:grabbing}
