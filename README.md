@@ -16,6 +16,6 @@ Impara a disegnare i volti col **metodo Loomis**, passo dopo passo. App per **Wi
 ## Compilare
 - Windows: `npm ci` poi `npx electron-builder --win nsis portable --x64`
 - Android: `npm ci`, `npx cap sync android`, poi `cd android && ./gradlew assembleDebug`
-- Su GitHub: crea un tag `v1.0.0` e il workflow pubblica la Release con installer Windows, versione portable e APK.
+- Su GitHub: quando cambia la versione in package.json il workflow pubblica la Release con installer Windows, versione portable e APK.
 
 Riconoscimento del volto: [@vladmandic/face-api](https://github.com/vladmandic/face-api) (licenza MIT).
