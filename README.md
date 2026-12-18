@@ -1,0 +1,21 @@
+# Matilda Draws
+
+Impara a disegnare i volti col **metodo Loomis**, passo dopo passo. App per **Windows** e **Android**.
+
+## Cosa fa
+- **Loomis**: carichi la foto di un volto e l'app la trasforma in una lezione in 8 passi
+  (sfera del cranio → piani laterali → linea centrale → linea delle sopracciglia → tre fasce del viso →
+  mascella e mento → lineamenti → rifinitura). Il riconoscimento del volto funziona **offline**.
+  Puoi regolare a mano rotazione, inclinazione e dimensione della costruzione.
+- **Ricalco**: un'immagine semitrasparente da ricalcare, sullo schermo (anche con tavoletta grafica)
+  o sopra la fotocamera puntata sul foglio. Viste: originale, solo contorni, bianco e nero; griglia, specchio, blocco.
+- **Modelli**: 10 teste già costruite in varie posizioni (frontale, tre quarti, profilo, dall'alto, dal basso).
+- **I miei lavori**: le lezioni salvate restano sul dispositivo.
+- Esporta il passo corrente o la **scheda con tutti gli 8 passi** in PNG.
+
+## Compilare
+- Windows: `npm ci` poi `npx electron-builder --win nsis portable --x64`
+- Android: `npm ci`, `npx cap sync android`, poi `cd android && ./gradlew assembleDebug`
+- Su GitHub: crea un tag `v1.0.0` e il workflow pubblica la Release con installer Windows, versione portable e APK.
+
+Riconoscimento del volto: [@vladmandic/face-api](https://github.com/vladmandic/face-api) (licenza MIT).

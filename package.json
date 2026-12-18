@@ -1,0 +1,57 @@
+{
+  "name": "matilda-draws",
+  "productName": "Matilda Draws",
+  "version": "1.0.0",
+  "description": "Matilda Draws - impara a disegnare volti col metodo Loomis, passo passo",
+  "author": "Sergio Mantovani",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable nsis",
+    "android:sync": "cap sync android"
+  },
+  "build": {
+    "appId": "it.sirjoe.matildadraws",
+    "productName": "Matilda Draws",
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "res"
+    },
+    "win": {
+      "icon": "res/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Matilda Draws",
+      "artifactName": "MatildaDraws-${version}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "MatildaDraws-${version}-portable.exe"
+    },
+    "afterPack": "electron/afterPack.js",
+    "compression": "maximum"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "pe-library": "^1.0.1",
+    "resedit": "^2.0.3",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sirjoe58/MATILDADRAWS"
+  }
+}

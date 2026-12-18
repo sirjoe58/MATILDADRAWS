@@ -1,0 +1,6 @@
+{
+  "appId": "it.sirjoe.matildadraws",
+  "appName": "Matilda Draws",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

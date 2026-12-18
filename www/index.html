@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matilda Draws</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.png" alt=""><span>Matilda Draws</span></div>
+  <nav>
+    <button data-tab="loomis" class="on">Loomis</button>
+    <button data-tab="trace">Ricalco</button>
+    <button data-tab="models">Modelli</button>
+    <button data-tab="works">I miei lavori</button>
+  </nav>
+</header>
+
+<main>
+  <!-- LOOMIS -->
+  <section id="tab-loomis" class="tab on">
+    <div class="stage" id="loomisStage">
+      <canvas id="loomisCanvas"></canvas>
+      <div class="empty" id="loomisEmpty">
+        <p>Carica la foto di un volto: Matilda Draws la trasforma in una lezione Loomis in 8 passi.</p>
+        <label class="btn big">📷 Scegli una foto<input type="file" accept="image/*" id="photoIn" hidden></label>
+        <button class="btn ghost" id="goModels">Oppure usa un modello</button>
+      </div>
+      <div class="busy" id="busy" hidden><div class="spin"></div><span id="busyTxt">Cerco il volto…</span></div>
+    </div>
+    <aside class="panel" id="loomisPanel" hidden>
+      <div class="stepnav">
+        <button class="btn round" id="prevStep">◀</button>
+        <div class="stepinfo"><small id="stepNum">Passo 1 di 8</small><h2 id="stepTitle"></h2></div>
+        <button class="btn round" id="nextStep">▶</button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <p id="stepText" class="steptext"></p>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="showPhoto" checked> Foto sotto</label>
+        <input type="range" id="photoOp" min="0" max="100" value="55">
+      </div>
+      <details>
+        <summary>Regola la costruzione</summary>
+        <label>Rotazione sinistra/destra <input type="range" id="adjYaw" min="-70" max="70" step="1"></label>
+        <label>Inclinazione su/giù <input type="range" id="adjPitch" min="-35" max="35" step="1"></label>
+        <label>Dimensione <input type="range" id="adjScale" min="70" max="130" value="100"></label>
+        <button class="btn small ghost" id="adjReset">Ripristina</button>
+      </details>
+      <div class="actions">
+        <label class="btn">📷 Altra foto<input type="file" accept="image/*" id="photoIn2" hidden></label>
+        <button class="btn" id="saveWork">💾 Salva</button>
+        <button class="btn" id="exportStep">⬇ Passo PNG</button>
+        <button class="btn" id="exportSheet">🗂 Scheda 8 passi</button>
+        <button class="btn" id="toTrace">✏️ Ricalca</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- RICALCO -->
+  <section id="tab-trace" class="tab">
+    <div class="stage dark" id="traceStage">
+      <video id="cam" playsinline muted autoplay hidden></video>
+      <canvas id="traceCanvas"></canvas>
+      <div class="empty" id="traceEmpty">
+        <p>Scegli un'immagine da ricalcare. Puoi usarla sullo schermo (con la tavoletta o un foglio sopra) oppure con la fotocamera puntata sul foglio.</p>
+        <label class="btn big">🖼 Scegli immagine<input type="file" accept="image/*" id="traceIn" hidden></label>
+      </div>
+    </div>
+    <aside class="panel" id="tracePanel">
+      <div class="row wrap">
+        <label class="btn">🖼 Immagine<input type="file" accept="image/*" id="traceIn2" hidden></label>
+        <button class="btn" id="camBtn">📹 Fotocamera</button>
+        <button class="btn" id="fullBtn">⛶ Schermo intero</button>
+      </div>
+      <label>Trasparenza <input type="range" id="trOp" min="5" max="100" value="60"></label>
+      <label>Zoom <input type="range" id="trZoom" min="10" max="400" value="100"></label>
+      <label>Rotazione <input type="range" id="trRot" min="-180" max="180" value="0"></label>
+      <div class="row wrap">
+        <label>Vista
+          <select id="trMode">
+            <option value="orig">Originale</option>
+            <option value="lines">Solo contorni</option>
+            <option value="bw">Bianco e nero</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="trGrid"> Griglia</label>
+        <label class="chk"><input type="checkbox" id="trMirror"> Specchio</label>
+        <label class="chk"><input type="checkbox" id="trLock"> Blocca</label>
+      </div>
+      <p class="hint">Trascina per spostare, due dita (o rotellina) per ingrandire e ruotare. Con "Blocca" l'immagine resta ferma mentre disegni.</p>
+    </aside>
+  </section>
+
+  <!-- MODELLI -->
+  <section id="tab-models" class="tab">
+    <h2 class="sec">Modelli da esercitazione</h2>
+    <p class="sec-sub">Teste già costruite col metodo Loomis in varie posizioni. Toccane una per seguirla passo passo.</p>
+    <div class="grid" id="modelGrid"></div>
+  </section>
+
+  <!-- LAVORI -->
+  <section id="tab-works" class="tab">
+    <h2 class="sec">I miei lavori</h2>
+    <p class="sec-sub" id="worksEmpty">Qui trovi le lezioni che salvi.</p>
+    <div class="grid" id="worksGrid"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<footer>Matilda Draws <span id="ver"></span></footer>
+
+<script src="lib/face-api.js"></script>
+<script src="loomis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
