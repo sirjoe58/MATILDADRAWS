@@ -1,7 +1,7 @@
 // Matilda Draws — interfaccia
 (function () {
   'use strict';
-  const VERSION = '1.0.1';
+  const VERSION = '1.0.2';
   const $ = id => document.getElementById(id);
   $('ver').textContent = 'v' + VERSION;
 
@@ -135,15 +135,27 @@
     opts = opts || {};
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
     const v = L.view || { x: 0, y: 0, z: 1 };
+    const onlyPhoto = $('moveOnlyPhoto').checked && !!L.img;
+    const ox = w / 2 + v.x * w, oy = h / 2 + v.y * h;
+    const applyView = () => { ctx.translate(ox, oy); ctx.scale(v.z, v.z); ctx.translate(-w / 2, -h / 2); };
     ctx.save();
-    ctx.translate(w / 2 + v.x * w, h / 2 + v.y * h); ctx.scale(v.z, v.z); ctx.translate(-w / 2, -h / 2);
+    if (!onlyPhoto) applyView();
     let pose, pts = L.pts;
     if (L.img) {
       const k = w / L.img.width;
-      if (opts.photo !== false && $('showPhoto').checked) { ctx.globalAlpha = $('photoOp').value / 100; ctx.drawImage(L.img, 0, 0, w, h); ctx.globalAlpha = 1; }
+      if (opts.photo !== false && $('showPhoto').checked) {
+        ctx.save(); if (onlyPhoto) applyView();
+        ctx.globalAlpha = $('photoOp').value / 100; ctx.drawImage(L.img, 0, 0, w, h); ctx.globalAlpha = 1;
+        ctx.restore();
+      }
       const b = currentPose();
       pose = Object.assign({}, b, { s: b.s * k, tx: b.tx * k, ty: b.ty * k });
-      if (k !== 1) pts = pts.map(p => ({ x: p.x * k, y: p.y * k }));
+      // i lineamenti presi dalla foto seguono la foto; la guida Loomis resta ferma
+      pts = pts.map(p => {
+        let x = p.x * k, y = p.y * k;
+        if (onlyPhoto) { x = ox + (x - w / 2) * v.z; y = oy + (y - h / 2) * v.z; }
+        return { x, y };
+      });
     } else pose = currentPose(w, h);
     Loomis.drawSteps(ctx, pose, step, pts);
     ctx.restore();
@@ -197,6 +209,7 @@
   const lup = e => { lptr.delete(e.pointerId); lg0 = lsnap(); };
   lc.addEventListener('pointerup', lup); lc.addEventListener('pointercancel', lup);
   lc.addEventListener('wheel', e => { if (!L.base) return; e.preventDefault(); setZoom(L.view.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); renderLoomis(); }, { passive: false });
+  $('moveOnlyPhoto').onchange = renderLoomis;
   $('viewZoom').oninput = e => { L.view.z = e.target.value / 100; renderLoomis(); };
   $('viewReset').onclick = () => { L.view = { x: 0, y: 0, z: 1 }; $('viewZoom').value = 100; renderLoomis(); };
 
