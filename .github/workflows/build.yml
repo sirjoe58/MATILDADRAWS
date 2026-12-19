@@ -3,7 +3,7 @@ name: Build Matilda Draws
 on:
   push:
     branches: [main]
-    paths: ['package.json']
+    paths: ['package.json', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
@@ -61,3 +61,10 @@ jobs:
           tag_name: v${{ steps.v.outputs.ver }}
           name: Matilda Draws ${{ steps.v.outputs.ver }}
           files: out/*
+      - name: Tieni solo le ultime 2 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[2:] | .[].tagName' |
+          while read -r t; do echo "Cancello $t"; gh release delete "$t" --yes --cleanup-tag; done
