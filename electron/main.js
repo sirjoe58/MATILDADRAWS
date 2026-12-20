@@ -1,5 +1,5 @@
 // Matilda Draws — finestra Windows (Electron)
-const { app, BrowserWindow, protocol, net, shell, session } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, session, dialog } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -13,6 +13,11 @@ function createWindow() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.loadURL('app://matilda/index.html');
+  // disegno non salvato: chiede prima di chiudere (Electron altrimenti blocca la chiusura in silenzio)
+  win.webContents.on('will-prevent-unload', e => {
+    const c = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Esci senza salvare', 'Resta'], defaultId: 1, cancelId: 1, title: 'Matilda Draws', message: 'Il disegno non è salvato.', detail: 'Vuoi uscire lo stesso?' });
+    if (c === 0) e.preventDefault();
+  });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
