@@ -1,7 +1,7 @@
 // Matilda Draws — interfaccia
 (function () {
   'use strict';
-  const VERSION = '1.0.2';
+  const VERSION = '1.1.0';
   const $ = id => document.getElementById(id);
   $('ver').textContent = 'v' + VERSION;
 
@@ -50,6 +50,7 @@
     if (name === 'trace') resizeTrace(); else stopCam();
     if (name === 'works') renderWorks();
     if (name === 'loomis') renderLoomis();
+    if (name === 'draw' && window.MDraw) MDraw.onShow();
   }
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('goModels').onclick = () => showTab('models');
@@ -133,7 +134,7 @@
   // disegna la lezione su un contesto di dimensioni w×h
   function paintLesson(ctx, w, h, step, opts) {
     opts = opts || {};
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    if (opts.bg !== false) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
     const v = L.view || { x: 0, y: 0, z: 1 };
     const onlyPhoto = $('moveOnlyPhoto').checked && !!L.img;
     const ox = w / 2 + v.x * w, oy = h / 2 + v.y * h;
@@ -279,7 +280,7 @@
       const d = document.createElement('div'); d.className = 'card';
       d.innerHTML = `<img alt=""><div class="cap"><span>${esc(w.name)}<br><small>${esc(w.date)}</small></span><button class="del" title="Elimina">🗑</button></div>`;
       d.querySelector('img').src = w.thumb;
-      d.onclick = async () => { const img = w.img ? downscale(await loadImage(w.img), 1400) : null; setLesson({ img, pts: w.pts, template: w.template, name: w.name, adj: w.adj, step: w.step, view: w.view }); };
+      d.onclick = async () => { if (w.kind === 'draw') { MDraw.openWork(w); return; } const img = w.img ? downscale(await loadImage(w.img), 1400) : null; setLesson({ img, pts: w.pts, template: w.template, name: w.name, adj: w.adj, step: w.step, view: w.view }); };
       d.querySelector('.del').onclick = async e => { e.stopPropagation(); if (confirm('Eliminare "' + w.name + '"?')) { await dbDo('readwrite', st => st.delete(w.id)); renderWorks(); } };
       g.appendChild(d);
     }
@@ -413,5 +414,6 @@
   // avvio
   renderModels();
   setTimeout(() => loadModels().catch(e => console.warn('modelli', e)), 800);
-  window.__matilda = { L, setLesson, detectFace, downscale, loadImage, makeSheet, renderLoomis };
+  window.__matilda = { L, setLesson, detectFace, downscale, loadImage, makeSheet, renderLoomis, paintLesson, saveBlob, dbDo, toast, showTab, fileToDataURL, stamp, renderWorks, esc };
+  $('toDraw').onclick = () => { showTab('draw'); MDraw.useLessonRef('guide'); };
 })();

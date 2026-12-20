@@ -12,6 +12,7 @@
   <div class="brand"><img src="icon.png" alt=""><span>Matilda Draws</span></div>
   <nav>
     <button data-tab="loomis" class="on">Loomis</button>
+    <button data-tab="draw">Disegna</button>
     <button data-tab="trace">Ricalco</button>
     <button data-tab="models">Modelli</button>
     <button data-tab="works">I miei lavori</button>
@@ -57,7 +58,102 @@
         <button class="btn" id="saveWork">💾 Salva</button>
         <button class="btn" id="exportStep">⬇ Passo PNG</button>
         <button class="btn" id="exportSheet">🗂 Scheda 8 passi</button>
-        <button class="btn" id="toTrace">✏️ Ricalca</button>
+        <button class="btn" id="toTrace">📹 Ricalca</button>
+        <button class="btn big2" id="toDraw">🖌 Disegna sopra</button>
+      </div>
+    </aside>
+  </section>
+
+
+  <!-- DISEGNA -->
+  <section id="tab-draw" class="tab">
+    <div class="toolbar" id="toolbar">
+      <button data-tool="pencil" title="Matita (P)">✏️<span>Matita</span></button>
+      <button data-tool="pen" title="Penna (N)" class="on">🖊<span>Penna</span></button>
+      <button data-tool="marker" title="Pennarello (M)">🖍<span>Pennarello</span></button>
+      <button data-tool="brush" title="Pennello morbido (B)">🖌<span>Pennello</span></button>
+      <button data-tool="charcoal" title="Carboncino (C)">⚫<span>Carboncino</span></button>
+      <button data-tool="air" title="Aerografo (A)">💨<span>Aerografo</span></button>
+      <button data-tool="eraser" title="Gomma (E)">🧽<span>Gomma</span></button>
+      <button data-tool="softeraser" title="Gomma morbida">☁️<span>Gomma morb.</span></button>
+      <button data-tool="fill" title="Secchiello (G)">🪣<span>Riempi</span></button>
+      <button data-tool="line" title="Linea (L)">📏<span>Linea</span></button>
+      <button data-tool="rect" title="Rettangolo (R)">▭<span>Rettang.</span></button>
+      <button data-tool="ellipse" title="Cerchio (O)">◯<span>Cerchio</span></button>
+      <button data-tool="text" title="Testo (T)">🔤<span>Testo</span></button>
+      <button data-tool="picker" title="Contagocce (I)">💧<span>Contagocce</span></button>
+      <button data-tool="hand" title="Sposta foglio (H, o barra spaziatrice)">✋<span>Sposta</span></button>
+      <button data-tool="moveref" title="Sposta il riferimento">🖼<span>Sposta rif.</span></button>
+      <span class="sep"></span>
+      <button id="dUndo" title="Annulla (Ctrl+Z)">↶<span>Annulla</span></button>
+      <button id="dRedo" title="Ripeti (Ctrl+Y)">↷<span>Ripeti</span></button>
+    </div>
+    <div class="stage drawstage" id="drawStage">
+      <canvas id="drawCanvas"></canvas>
+      <div class="zoombox"><button class="btn small" id="dZoomOut">−</button><span id="dZoomTxt">100%</span><button class="btn small" id="dZoomIn">+</button><button class="btn small" id="dFit">Adatta</button></div>
+    </div>
+    <aside class="panel" id="drawPanel">
+      <div class="pgroup">
+        <h3>Colore</h3>
+        <div class="swatches" id="swatches"></div>
+        <div class="row"><input type="color" id="dColor" value="#25232b"><span class="hint" id="dColorTxt">#25232b</span><span class="recent" id="recent"></span></div>
+      </div>
+      <div class="pgroup">
+        <h3>Tratto</h3>
+        <label>Dimensione <b id="dSizeTxt">6</b><input type="range" id="dSize" min="1" max="200" value="6"></label>
+        <label>Opacità <b id="dOpTxt">100%</b><input type="range" id="dOp" min="5" max="100" value="100"></label>
+        <label>Stabilizzatore <b id="dStabTxt">30%</b><input type="range" id="dStab" min="0" max="90" value="30"></label>
+        <div class="row wrap">
+          <label class="chk"><input type="checkbox" id="dPressure" checked> Pressione penna</label>
+          <label class="chk"><input type="checkbox" id="dSym"> Simmetria</label>
+          <label class="chk"><input type="checkbox" id="dShapeFill"> Forme piene</label>
+          <label class="chk"><input type="checkbox" id="dFinger" checked> Disegna col dito</label>
+          <label class="chk"><input type="checkbox" id="dGrid"> Griglia</label>
+        </div>
+      </div>
+      <div class="pgroup">
+        <h3>Riferimento sotto <small>(non viene salvato né stampato)</small></h3>
+        <div class="row wrap">
+          <button class="btn small" id="refLesson">Foto lezione</button>
+          <button class="btn small" id="refGuide">Foto + guida</button>
+          <button class="btn small" id="refOnlyGuide">Solo guida</button>
+          <label class="btn small">Immagine…<input type="file" accept="image/*" id="refFile" hidden></label>
+          <button class="btn small ghost" id="refNone">Nessuno</button>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="refShow" checked> Mostra</label><input type="range" id="refOp" min="5" max="100" value="45"></div>
+        <label>Dimensione riferimento <input type="range" id="refScale" min="20" max="300" value="100"></label>
+      </div>
+      <div class="pgroup">
+        <h3>Livelli</h3>
+        <div id="layers" class="layers"></div>
+        <div class="row wrap">
+          <button class="btn small" id="lAdd">＋ Nuovo</button>
+          <button class="btn small" id="lUp">▲</button>
+          <button class="btn small" id="lDown">▼</button>
+          <button class="btn small" id="lMerge">Unisci sotto</button>
+          <button class="btn small" id="lClear">Svuota</button>
+          <button class="btn small ghost" id="lDel">🗑</button>
+        </div>
+        <label>Opacità livello <input type="range" id="lOp" min="0" max="100" value="100"></label>
+      </div>
+      <div class="pgroup">
+        <h3>Effetti e stili</h3>
+        <p class="hint">Si applicano al livello attivo (o a tutto il disegno). Con ↶ Annulla torni indietro.</p>
+        <label class="chk"><input type="checkbox" id="fxAll"> Applica a tutto il disegno (unisce i livelli)</label>
+        <div class="fxgrid" id="fxGrid"></div>
+      </div>
+      <div class="pgroup">
+        <h3>Foglio</h3>
+        <div class="row wrap">
+          <button class="btn small" id="dNew">📄 Nuovo foglio</button>
+          <label>Carta <select id="dPaper"><option value="#ffffff">Bianca</option><option value="#f7f0e1">Avorio</option><option value="#e9eef3">Grigio azzurro</option><option value="#1e1e24">Nera</option></select></label>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="dSave">💾 Salva nei lavori</button>
+        <button class="btn" id="dPng">⬇ PNG (con carta)</button>
+        <button class="btn" id="dPngT">⬇ PNG trasparente</button>
+        <button class="btn" id="dPrint">🖨 Stampa</button>
       </div>
     </aside>
   </section>
@@ -113,10 +209,13 @@
 </main>
 
 <div class="toast" id="toast" hidden></div>
+<div id="printArea"><img id="printImg" alt=""></div>
 <footer>Matilda Draws <span id="ver"></span></footer>
 
 <script src="lib/face-api.js"></script>
 <script src="loomis.js"></script>
 <script src="app.js"></script>
+<script src="effects.js"></script>
+<script src="draw.js"></script>
 </body>
 </html>
