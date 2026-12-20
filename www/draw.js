@@ -555,7 +555,7 @@
   // ---------------- avvio ----------------
   window.MDraw = {
     onShow() { resize(); if (!D.layers.length) newDoc(1240, 1754); else render(); },
-    useLessonRef, openWork, D,
+    useLessonRef, openWork, setRef, D,
   };
   setColor('#25232b'); setTool('pen'); undoBtns();
 })();

@@ -1,7 +1,7 @@
 // Matilda Draws — interfaccia
 (function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   const $ = id => document.getElementById(id);
   $('ver').textContent = 'v' + VERSION;
 
@@ -380,6 +380,19 @@
     return { n: a.length, cx, cy, d, a: an, tx: T.x, ty: T.y, z: T.z, r: T.r };
   }
   tc.addEventListener('wheel', e => { if ($('trLock').checked) return; e.preventDefault(); T.z = Math.max(0.05, T.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); $('trZoom').value = Math.round(T.z * 100); drawTrace(); }, { passive: false });
+
+  // porta l'immagine del ricalco nella scheda Disegna come riferimento (con vista, rotazione e specchio)
+  $('traceToDraw').onclick = () => {
+    if (!T.src) { toast('Prima scegli un\'immagine da ricalcare'); return; }
+    const im = processed($('trMode').value), a = T.r * Math.PI / 180;
+    const w = Math.ceil(Math.abs(im.width * Math.cos(a)) + Math.abs(im.height * Math.sin(a)));
+    const h = Math.ceil(Math.abs(im.width * Math.sin(a)) + Math.abs(im.height * Math.cos(a)));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.translate(w / 2, h / 2); x.rotate(a); x.scale($('trMirror').checked ? -1 : 1, 1);
+    x.drawImage(im, -im.width / 2, -im.height / 2);
+    stopCam(); showTab('draw'); MDraw.setRef(c);
+    toast('Immagine pronta sotto il foglio: disegna sopra! Non verrà salvata né stampata.');
+  };
 
   // fotocamera
   async function startCam() {
